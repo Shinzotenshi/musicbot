@@ -171,4 +171,15 @@ process.on("uncaughtException", (err) => {
   console.error("[Process] Uncaught Exception:", err);
 });
 
+const http = require("node:http");
+
+http
+  .createServer((req, res) => {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("Bot is alive!");
+  })
+  .listen(process.env.PORT || 3000, () => {
+    console.log(`[HTTP] Keep-alive server đang chạy ở cổng ${process.env.PORT || 3000}`);
+  });
+
 client.login(TOKEN);
