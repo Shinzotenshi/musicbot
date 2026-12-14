@@ -405,6 +405,7 @@ async function generateChatReply({
   userName,
   botName,
   userMessage,
+  hasSpecialRole = false,
   musicContext,
 }) {
   const key = `${channelId}:${userId}`;
@@ -412,7 +413,7 @@ async function generateChatReply({
   const config = getAIConfig();
   const isFavorite = isFavoriteUser(userId, username);
   const calledBeMeow = /bé\s*meow/i.test(userMessage);
-  const shouldBeCute = isFavorite || calledBeMeow;
+  const shouldBeCute = isFavorite || hasSpecialRole || calledBeMeow;
 
   let rawResponse;
   let usedProvider = config.provider;

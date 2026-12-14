@@ -135,6 +135,9 @@ client.on(Events.MessageCreate, async (message) => {
     await message.channel.sendTyping().catch(() => {});
 
     const activePlayer = getPlayer(message.guildId);
+    const hasSpecialRole = Boolean(
+      message.member?.roles?.cache?.some((r) => /^(royals?|coordinator)$/i.test(r.name))
+    );
     const { reply, action } = await generateChatReply({
       channelId: message.channelId,
       userId: message.author.id,
@@ -142,6 +145,7 @@ client.on(Events.MessageCreate, async (message) => {
       userName,
       botName,
       userMessage,
+      hasSpecialRole,
       musicContext: {
         currentTrackTitle: activePlayer?.currentTrack?.title || null,
         isPlaying: Boolean(activePlayer?.isPlaying),
