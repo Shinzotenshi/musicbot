@@ -1,0 +1,17 @@
+{
+  "name": "musicbot",
+  "version": "1.0.0",
+  "description": "Discord Music & Cute Conversational AI Bot",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "@discordjs/voice": "^0.19.2",
+    "@ziplayer/plugin": "^1.0.4",
+    "discord.js": "^14.28.1",
+    "dotenv": "^18.0.10",
+    "opusscript": "^0.1.1",
+    "ziplayer": "^1.0.5"
+  }
+}
