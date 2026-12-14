@@ -178,8 +178,8 @@ http
     res.writeHead(200, { "Content-Type": "text/plain" });
     res.end("Bot is alive!");
   })
-  .listen(process.env.PORT || 3000, () => {
-    console.log(`[HTTP] Keep-alive server đang chạy ở cổng ${process.env.PORT || 3000}`);
+  .listen(process.env.PORT || 3000, "0.0.0.0", () => {
+    console.log(`Web server is running on port ${process.env.PORT || 3000}...`);
   });
 
 client.login(TOKEN);
