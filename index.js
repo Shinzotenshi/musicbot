@@ -8,6 +8,7 @@ const { generateChatReply, getAIConfig } = require("./src/chat");
 const { getGuildConfig } = require("./src/storage");
 const { handleAutoVideoMessage } = require("./src/media");
 const { handleVoiceStateUpdate, handleRoomInteraction } = require("./src/admin");
+const { handleRelayMessage } = require("./src/relay");
 
 const TOKEN = (process.env.TOKEN || process.env.DISCORD_TOKEN)?.trim();
 const PREFIX = process.env.PREFIX?.trim() || "!";
@@ -109,6 +110,10 @@ client.on(Events.MessageCreate, async (message) => {
     // 1. Handle prefix commands (e.g. !play, !skip, !menu)
     const handledCommand = await handlePrefixCommand(musicManager, message, PREFIX, botName);
     if (handledCommand) return;
+
+    // 1.5. Handle cross-channel mention & relay (e.g. "meow tag @Sad sang kênh tavern với nội dung ...")
+    const handledRelay = await handleRelayMessage(message);
+    if (handledRelay) return;
 
     // 2. Auto Video MP4 for TikTok/FB/IG/X/Threads/Reddit/Bilibili
     await handleAutoVideoMessage(message);
