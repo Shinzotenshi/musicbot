@@ -204,13 +204,16 @@ async function ensureVoicePlayer(manager, message) {
       leaveTimeout: 120_000,
       volume: 80,
       quality: "high",
+      lowPerformance: true,
+      preload: { enabled: false },
       crossfade: { enabled: false },
       smartTransition: { enabled: false },
       loudnessNormalization: { enabled: false },
-      antiStuck: { enabled: true },
+      antiStuck: { enabled: true, maxRetries: 3, stuckTimeoutMs: 12000 },
       ffmpegPath: ffmpegStatic || undefined,
       userdata: { channel: message.channel },
     });
+    player.autoPlay(true);
   } else {
     player.userdata = { ...(player.userdata || {}), channel: message.channel };
   }

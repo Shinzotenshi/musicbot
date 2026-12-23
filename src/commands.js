@@ -90,12 +90,15 @@ async function executeMusicAction(manager, message, action, options = {}) {
           leaveTimeout: 120_000,
           volume: 80,
           quality: "high",
+          lowPerformance: true,
+          preload: { enabled: false },
           crossfade: { enabled: false },
           smartTransition: { enabled: false },
           loudnessNormalization: { enabled: false },
-          antiStuck: { enabled: true },
+          antiStuck: { enabled: true, maxRetries: 3, stuckTimeoutMs: 12000 },
           userdata: { channel: message.channel },
         });
+        searchPlayer.autoPlay(true);
       }
 
       const searchResult = await searchPlayer.search(query, { requestedBy: message.author.id });
