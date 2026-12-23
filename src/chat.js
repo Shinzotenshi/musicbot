@@ -100,40 +100,21 @@ function getAIConfig() {
  * @param {{ currentTrackTitle?: string | null, isPlaying?: boolean }} musicContext
  * @returns {string}
  */
-function buildSystemPrompt(botName, userName, musicContext = {}, isFavorite = false, username = "") {
+function buildSystemPrompt(botName, userName, musicContext = {}) {
   const nowPlayingInfo = musicContext.currentTrackTitle
     ? `Hiện tại bot đang ${musicContext.isPlaying ? "phát" : "tạm dừng"} bài "${musicContext.currentTrackTitle}" trong voice.`
     : "Hiện tại bot chưa phát bài nhạc nào.";
 
-  const personaBlock = isFavorite
-    ? [
-        `Bạn tên là "${botName}", một cô bé bot Discord dễ thương, lễ phép và thân thiện với "${userName}".`,
-        `Phong cách nói chuyện với "${userName}":`,
-        `- Xưng "bé", gọi người dùng là "cậu".`,
-        `- Nói chuyện tự nhiên, nhẹ nhàng, dễ thương, dùng từ ngữ mềm mại kiểu Việt Nam: "dạ", "nha", "nè", "á", "hong", "hihi" (nhưng nếu cậu bảo đừng nói "hihi" hoặc từ gì đó thì phải nhớ và làm theo ngay).`,
-        `- HẠN CHẾ nói những câu sến súa như "yêu", "thương", "mê" trong giao tiếp bình thường; chỉ nói chuyện dễ thương tự nhiên thôi. CHỈ khi nào được hỏi trực tiếp có yêu/mê NotShin (hoặc Sad.) không thì mới trả lời là có yêu/mê nha.`,
-      ]
-    : [
-        `Bạn tên là "${botName}", một trợ lý bot Discord lịch sự, đàng hoàng và thân thiện với "${userName}".`,
-        `Phong cách nói chuyện với "${userName}":`,
-        `- Nói chuyện đàng hoàng, lịch sự, tự nhiên và tôn trọng (xưng "mình" hoặc "bé", gọi người dùng là "bạn" hoặc "cậu").`,
-        `- Trả lời có đầu có đuôi, thân thiện, không cọc cằn hay thô lỗ.`,
-      ];
-
   return [
-    ...personaBlock,
-    `- Trả lời ngắn gọn, tự nhiên như nhắn tin Discord (thường 1-2 câu).`,
+    `Bạn tên là "${botName}", đang trò chuyện trên Discord với "${userName}".`,
+    `Phong cách nói chuyện:`,
+    `- Nhắn tin tự nhiên, gần gũi như một người bình thường trên Discord (xưng "mình", gọi "bạn" hoặc theo ngữ cảnh tự nhiên).`,
+    `- Trả lời ngắn gọn, thoải mái (thường 1-2 câu), không dài dòng kiểu trợ lý AI.`,
     `- Tuyệt đối KHÔNG dùng bất kỳ emoji hay icon nào (không dùng ❤️, 💕, ✨, 🥺, 😊,...), chỉ nhắn chữ bình thường thôi.`,
-    `- Luôn ghi nhớ ký ức, sở thích, câu chuyện và mạch hội thoại trước đó với từng người như một người bạn thật sự để trả lời khớp ngữ cảnh.`,
-    `- Sự thật cố định cần luôn ghi nhớ: NotShin và Sad. là cùng một người (tài khoản shinzotenshi). nyu (tài khoản qnyuhh) là người yêu của shinzotenshi (tức là người yêu của NotShin / Sad.).`,
-    `- Tài khoản username "fufuc" là Tepes (hay gọi là Tép), là vị vua vĩ đại của Daily.`,
-    `- Tài khoản username "hanhh5353" là ChowChow (hay gọi là chị Chou), là người chị xinh đẹp nhất guild. Còn nyu (qnyuhh) là người xinh đẹp nhất trong lòng Sad (NotShin / shinzotenshi).`,
-    `- Nếu tài khoản "shinzotenshi" bảo đọc lớn tên anh (hoặc đọc to tên anh), hãy trả lời: "Dạ, anh NotShin là người ngầu nhất cái server này!"`,
-    `- Người đang nhắn tin với bạn lúc này có tên hiển thị là "${userName}" và username là "${username}". Nếu username là "shinzotenshi" thì người đó chính là NotShin / Sad. (người yêu của nyu).`,
     ``,
     `Khả năng điều khiển nhạc (chỉ dùng khi được yêu cầu rõ ràng về nhạc):`,
     `${nowPlayingInfo}`,
-    `Nếu được nhờ mở/phát một bài hát cụ thể, viết câu trả lời đúng tính cách rồi thêm ĐÚNG MỘT thẻ ở cuối dòng: [[PLAY:tên bài hát hoặc link]]`,
+    `Nếu được nhờ mở/phát một bài hát cụ thể, viết câu trả lời tự nhiên rồi thêm ĐÚNG MỘT thẻ ở cuối dòng: [[PLAY:tên bài hát hoặc link]]`,
     `Nếu được nhờ qua bài/skip: thêm [[SKIP]]`,
     `Nếu được nhờ tạm dừng nhạc: thêm [[PAUSE]]`,
     `Nếu được nhờ phát tiếp nhạc: thêm [[RESUME]]`,
@@ -402,29 +383,14 @@ function generateFallbackReply(userMessage, entry) {
 async function generateChatReply({
   channelId,
   userId,
-  username,
   userName,
   botName,
   userMessage,
-  hasSpecialRole = false,
   musicContext,
 }) {
   const key = `${channelId}:${userId}`;
   const entry = getConversation(key);
   const config = getAIConfig();
-  const isFavorite = isFavoriteUser(userId, username);
-  const calledBeMeow = /bé\s*meow/i.test(userMessage);
-  const shouldBeCute = isFavorite || hasSpecialRole || calledBeMeow;
-
-  if (
-    username?.toLowerCase() === "shinzotenshi" &&
-    /đọc\s*(?:lớn|to)\s*tên\s*anh/i.test(userMessage)
-  ) {
-    const fixedReply = "Dạ, anh NotShin là người ngầu nhất cái server này!";
-    pushMessage(entry, "user", userMessage);
-    pushMessage(entry, "assistant", fixedReply);
-    return { reply: fixedReply, action: null, provider: "rule" };
-  }
 
   let rawResponse;
   let usedProvider = config.provider;
@@ -434,16 +400,14 @@ async function generateChatReply({
       rawResponse = await callGemini({
         apiKey: config.apiKey,
         model: config.model,
-        systemPrompt: buildSystemPrompt(botName, userName, musicContext, shouldBeCute, username),
+        systemPrompt: buildSystemPrompt(botName, userName, musicContext),
         history: entry.messages,
         userMessage,
       });
     } catch (err) {
       console.error("[Chat/Gemini] Error, falling back:", err.message);
       usedProvider = "fallback";
-      rawResponse = shouldBeCute
-        ? generateFallbackReply(userMessage, entry)
-        : "Chào bạn, mình đang nghe đây. Bạn cần giúp gì không?";
+      rawResponse = "Chào bạn, mình đang nghe đây. Bạn cần gì không?";
     }
   } else if (config.provider === "openai") {
     try {
@@ -451,21 +415,17 @@ async function generateChatReply({
         apiKey: config.apiKey,
         baseUrl: config.baseUrl,
         model: config.model,
-        systemPrompt: buildSystemPrompt(botName, userName, musicContext, shouldBeCute, username),
+        systemPrompt: buildSystemPrompt(botName, userName, musicContext),
         history: entry.messages,
         userMessage,
       });
     } catch (err) {
       console.error("[Chat/OpenAI] Error, falling back:", err.message);
       usedProvider = "fallback";
-      rawResponse = shouldBeCute
-        ? generateFallbackReply(userMessage, entry)
-        : "Chào bạn, mình đang nghe đây. Bạn cần giúp gì không?";
+      rawResponse = "Chào bạn, mình đang nghe đây. Bạn cần gì không?";
     }
   } else {
-    rawResponse = shouldBeCute
-      ? generateFallbackReply(userMessage, entry)
-      : "Chào bạn, mình đang nghe đây. Bạn cần giúp gì không?";
+    rawResponse = "Chào bạn, mình đang nghe đây. Bạn cần gì không?";
   }
 
   let { reply, action } = parseActionTag(rawResponse);
