@@ -131,13 +131,26 @@ function initMusicManager() {
       .catch(() => {});
   });
 
-  manager.on("queueEnd", (player) => {
+  manager.on("queueEnd", async (player) => {
     const channel = player.userdata?.channel;
-    if (!channel) return;
 
-    channel
-      .send("🎶 Hết danh sách phát rùi nè, cậu muốn nghe thêm bài gì cứ gọi bé nha 💕")
-      .catch(() => {});
+    if (player.autoPlay() && player.previousTrack) {
+      try {
+        const related = await player.createRelatedTracks(player.previousTrack);
+        if (related && related.length > 0) {
+          await player.play(related[0], { requestedBy: player.previousTrack.requestedBy });
+          return;
+        }
+      } catch (err) {
+        console.error(`[Music/${player.guildId}] Autoplay fallback error:`, err.message);
+      }
+    }
+
+    if (channel) {
+      channel
+        .send("Hết danh sách phát rồi nè, cậu muốn nghe thêm bài gì cứ gọi bé nha!")
+        .catch(() => {});
+    }
   });
 
   manager.on("playerError", (player, error, track) => {
@@ -199,7 +212,7 @@ async function ensureVoicePlayer(manager, message) {
   let player = getPlayer(message.guildId);
   if (!player) {
     player = await manager.create(message.guildId, {
-      leaveOnEnd: true,
+      leaveOnEnd: false,
       leaveOnEmpty: true,
       leaveTimeout: 120_000,
       volume: 80,

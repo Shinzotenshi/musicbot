@@ -85,7 +85,7 @@ async function executeMusicAction(manager, message, action, options = {}) {
       let searchPlayer = getPlayer(message.guildId);
       if (!searchPlayer) {
         searchPlayer = await manager.create(message.guildId, {
-          leaveOnEnd: true,
+          leaveOnEnd: false,
           leaveOnEmpty: true,
           leaveTimeout: 120_000,
           volume: 80,
