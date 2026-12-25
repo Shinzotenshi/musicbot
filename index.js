@@ -115,17 +115,29 @@ client.on(Events.MessageCreate, async (message) => {
     const handledRelay = await handleRelayMessage(message);
     if (handledRelay) return;
 
-    // 1.6. Handle 24h random music mode ("meow phát nhạc random 24 tiếng")
-    if (/^(?:bé\s+)?meow\b.*\b(?:phát|mở|bật|nghe|play)\s+nhạc\s+random\b/i.test(message.content.trim())) {
+    // 1.6. Handle 24h random music mode ("meow phát nhạc random [remix|drill|lofi] [24 tiếng]")
+    const randomMatch = message.content
+      .trim()
+      .match(/^(?:bé\s+)?meow\b.*\b(?:phát|mở|bật|nghe|play)\s+nhạc\s+random(?:\s+(.+))?$/i);
+    if (randomMatch) {
       const { player, error } = await ensureVoicePlayer(musicManager, message);
       if (error) {
         await message.reply(error);
         return;
       }
-      player.userdata = { ...(player.userdata || {}), channel: message.channel, random24h: true };
+      const rawGenre = (randomMatch[1] || "")
+        .replace(/\b(?:24\s*(?:tiếng|h|giờ)|đi|nha|nè|nhé|cho\s+\S+)\b/gi, "")
+        .trim();
+      player.userdata = {
+        ...(player.userdata || {}),
+        channel: message.channel,
+        random24h: true,
+        randomGenre: rawGenre || null,
+      };
       player.autoPlay(true);
-      const seed = getRandomSeedQuery();
-      await message.reply(`Đã bật chế độ phát nhạc random 24/24 cho bạn (khởi động với: **${seed}**). Dùng \`!stop\` khi muốn tắt nhé!`);
+      const seed = getRandomSeedQuery(rawGenre || null);
+      const label = rawGenre ? `thể loại **${rawGenre}**` : "ngẫu nhiên";
+      await message.reply(`Đã bật chế độ phát nhạc random ${label} 24/24 cho bạn (khởi động với: **${seed}**). Dùng \`!stop\` khi muốn tắt nhé!`);
       await player.play(seed, { requestedBy: message.author.id });
       return;
     }

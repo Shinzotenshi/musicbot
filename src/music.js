@@ -29,7 +29,16 @@ const RANDOM_SEEDS = [
   "nhạc hoa lời việt chill",
 ];
 
-function getRandomSeedQuery() {
+function getRandomSeedQuery(genre) {
+  if (genre) {
+    const clean = genre.trim();
+    const templates = [
+      `nhạc ${clean} hay nhất`,
+      `${clean} mix chill`,
+      `top nhạc ${clean}`,
+    ];
+    return templates[Math.floor(Math.random() * templates.length)];
+  }
   return RANDOM_SEEDS[Math.floor(Math.random() * RANDOM_SEEDS.length)];
 }
 
@@ -160,7 +169,7 @@ function initMusicManager() {
 
     if (player.userdata?.random24h) {
       try {
-        await player.play(getRandomSeedQuery(), {
+        await player.play(getRandomSeedQuery(player.userdata.randomGenre), {
           requestedBy: player.previousTrack?.requestedBy || "random24h",
         });
         return;
