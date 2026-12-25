@@ -20,6 +20,18 @@ if (ffmpegStatic && !process.env.FFMPEG_PATH) {
 }
 
 const EMBED_COLOR = 0xff8fab;
+const RANDOM_SEEDS = [
+  "nhạc chill lofi việt nam",
+  "nhạc trẻ hay nhất hiện nay",
+  "lofi hip hop chill beats",
+  "nhạc US UK chill",
+  "indie việt nhẹ nhàng",
+  "nhạc hoa lời việt chill",
+];
+
+function getRandomSeedQuery() {
+  return RANDOM_SEEDS[Math.floor(Math.random() * RANDOM_SEEDS.length)];
+}
 
 /**
  * Formats milliseconds into mm:ss or hh:mm:ss.
@@ -143,6 +155,17 @@ function initMusicManager() {
         }
       } catch (err) {
         console.error(`[Music/${player.guildId}] Autoplay fallback error:`, err.message);
+      }
+    }
+
+    if (player.userdata?.random24h) {
+      try {
+        await player.play(getRandomSeedQuery(), {
+          requestedBy: player.previousTrack?.requestedBy || "random24h",
+        });
+        return;
+      } catch (err) {
+        console.error(`[Music/${player.guildId}] Random 24h fallback error:`, err.message);
       }
     }
 
@@ -400,4 +423,5 @@ module.exports = {
   parseTimeToMs,
   formatDuration,
   handleMusicInteraction,
+  getRandomSeedQuery,
 };

@@ -2,7 +2,7 @@ require("dotenv").config();
 
 const { Client, Events, GatewayIntentBits, ActivityType } = require("discord.js");
 const { getPlayer } = require("ziplayer");
-const { initMusicManager, handleMusicInteraction } = require("./src/music");
+const { initMusicManager, handleMusicInteraction, ensureVoicePlayer, getRandomSeedQuery } = require("./src/music");
 const { handlePrefixCommand, executeMusicAction, handleMenuInteraction } = require("./src/commands");
 const { generateChatReply, getAIConfig } = require("./src/chat");
 const { getGuildConfig } = require("./src/storage");
@@ -114,6 +114,21 @@ client.on(Events.MessageCreate, async (message) => {
     // 1.5. Handle cross-channel mention & relay (e.g. "meow tag @Sad sang kênh tavern với nội dung ...")
     const handledRelay = await handleRelayMessage(message);
     if (handledRelay) return;
+
+    // 1.6. Handle 24h random music mode ("meow phát nhạc random 24 tiếng")
+    if (/^(?:bé\s+)?meow\b.*\b(?:phát|mở|bật|nghe|play)\s+nhạc\s+random\b/i.test(message.content.trim())) {
+      const { player, error } = await ensureVoicePlayer(musicManager, message);
+      if (error) {
+        await message.reply(error);
+        return;
+      }
+      player.userdata = { ...(player.userdata || {}), channel: message.channel, random24h: true };
+      player.autoPlay(true);
+      const seed = getRandomSeedQuery();
+      await message.reply(`Đã bật chế độ phát nhạc random 24/24 cho bạn (khởi động với: **${seed}**). Dùng \`!stop\` khi muốn tắt nhé!`);
+      await player.play(seed, { requestedBy: message.author.id });
+      return;
+    }
 
     // 2. Auto Video MP4 for TikTok/FB/IG/X/Threads/Reddit/Bilibili
     await handleAutoVideoMessage(message);
